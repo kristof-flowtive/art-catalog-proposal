@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal — Art Catalog MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: {
+              900: '#0E0B14',
+              800: '#16111F',
+              700: '#1F1830',
+              600: '#2C2342',
+            },
+            accent: {
+              300: '#E9D5FF',
+              400: '#C4B5FD',
+              500: '#A78BFA',
+              600: '#8B5CF6',
+              700: '#7C3AED',
+            },
+            warm: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: 'Fraunces', Georgia, serif; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .glow {
+      background: radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.18), transparent 60%);
+    }
+    .pulse-dot {
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .step-line::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 40px;
+      bottom: -20px;
+      width: 2px;
+      background: linear-gradient(to bottom, #A78BFA, transparent);
+    }
+    .step-line:last-child::before { display: none; }
+    .canvas-bg {
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(167,139,250,0.08), transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(251,191,36,0.05), transparent 50%);
+    }
+    .frame {
+      background: linear-gradient(135deg, #1F1830 0%, #16111F 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 12px 40px -12px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body class="bg-ink-900 text-slate-100">
+
+  <!-- Top bar -->
+  <header class="border-b border-white/5 sticky top-0 z-40 bg-ink-900/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent-400 to-accent-700 flex items-center justify-center">
+          <svg class="w-4 h-4 text-ink-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <span class="font-semibold tracking-tight">Flowtive</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-7 text-sm text-slate-400">
+        <a href="#understanding" class="hover:text-white transition">Understanding</a>
+        <a href="#solution" class="hover:text-white transition">Workflow</a>
+        <a href="#answers" class="hover:text-white transition">Your Questions</a>
+        <a href="#milestones" class="hover:text-white transition">Milestones</a>
+        <a href="#pricing" class="hover:text-white transition">Pricing</a>
+      </nav>
+      <a href="#contact" class="text-sm bg-white text-ink-900 px-4 py-2 rounded-lg font-medium hover:bg-accent-300 transition">Get in touch</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 grid-bg opacity-50"></div>
+    <div class="absolute inset-0 glow"></div>
+    <div class="relative max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32">
+      <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs text-slate-300 mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent-400 pulse-dot"></span>
+        Project Proposal · Art Catalog MVP · Fixed $400
+      </div>
+      <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] max-w-4xl">
+        Upload an artwork, get a <span class="serif italic text-accent-400">gallery-grade PDF</span> in the buyer's inbox — in under a minute.
+      </h1>
+      <p class="mt-6 text-lg md:text-xl text-slate-400 max-w-2xl leading-relaxed">
+        A no-code MVP that takes 5 artworks, attaches metadata, applies one of three background styles,
+        auto-generates a polished PDF catalog, and emails it. Built on Airtable + Make + Documint —
+        live and demo-able inside the $400 budget.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="#solution" class="bg-accent-600 hover:bg-accent-500 text-white font-semibold px-5 py-3 rounded-lg transition">See the workflow</a>
+        <a href="#answers" class="border border-white/15 hover:bg-white/5 px-5 py-3 rounded-lg transition">Skip to your 3 questions</a>
+      </div>
+
+      <!-- Quick facts -->
+      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+          <div class="text-2xl font-bold text-accent-400">$400</div>
+          <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">Fixed total · within budget</div>
+        </div>
+        <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+          <div class="text-2xl font-bold text-accent-400">7–10 days</div>
+          <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">M1 + M2 delivery</div>
+        </div>
+        <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+          <div class="text-2xl font-bold text-accent-400">3 styles</div>
+          <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">Background templates</div>
+        </div>
+        <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5">
+          <div class="text-2xl font-bold text-accent-400">No-code</div>
+          <div class="text-xs text-slate-400 mt-1 uppercase tracking-wide">Owner-editable stack</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Understanding -->
+  <section id="understanding" class="border-t border-white/5 py-20 md:py-28">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-12 gap-10 md:gap-16">
+        <div class="md:col-span-4">
+          <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">01 — Understanding</div>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight">What you're really validating</h2>
+        </div>
+        <div class="md:col-span-8 space-y-6 text-slate-300 leading-relaxed">
+          <p>
+            The MVP scope is small on purpose: 5 artworks, 3 backgrounds, one PDF, one email. But the
+            real question behind the brief isn't "can you make a PDF" — it's whether the workflow can
+            scale to real catalog runs without breaking. Reading between the lines:
+          </p>
+          <ul class="space-y-3">
+            <li class="flex gap-3">
+              <svg class="w-5 h-5 text-accent-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span><strong class="text-white">Image quality has to survive the pipeline.</strong> Original resolutions, color profile, no compression artifacts. Buyers will judge the work by the catalog.</span>
+            </li>
+            <li class="flex gap-3">
+              <svg class="w-5 h-5 text-accent-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span><strong class="text-white">Backgrounds need to feel curated, not stock.</strong> Three template variants — clean studio white, warm gallery wall, dark museum — each tuned so the artwork is the hero.</span>
+            </li>
+            <li class="flex gap-3">
+              <svg class="w-5 h-5 text-accent-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span><strong class="text-white">Metadata is a first-class citizen.</strong> Title, artist, year, medium, dimensions, price, provenance — fielded properly so the PDF reads like a gallery sheet, not a spreadsheet dump.</span>
+            </li>
+            <li class="flex gap-3">
+              <svg class="w-5 h-5 text-accent-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span><strong class="text-white">No-code so you (or your team) can edit it.</strong> Templates, copy, recipient lists, field labels — all editable without me in the loop.</span>
+            </li>
+            <li class="flex gap-3">
+              <svg class="w-5 h-5 text-accent-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span><strong class="text-white">Email delivery has to land.</strong> Inbox, not spam. Real "from" address, attached PDF, sane subject line, optional preview image.</span>
+            </li>
+          </ul>
+          <p class="text-slate-400 italic border-l-2 border-accent-500 pl-4">
+            Build the MVP so the leap to 50 or 500 artworks is "increase the row count," not "rebuild the system."
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution / Workflow -->
+  <section id="solution" class="border-t border-white/5 py-20 md:py-28 bg-gradient-to-b from-ink-900 to-ink-800 canvas-bg">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">02 — Workflow</div>
+        <h2 class="text-3xl md:text-5xl font-bold tracking-tight">From upload to inbox, in one diagram</h2>
+        <p class="mt-5 text-slate-400 text-lg">
+          Airtable as the source of truth. Make.com as the conductor. Documint as the typesetter.
+          Gmail (or SMTP) as the courier.
+        </p>
+      </div>
+
+      <!-- Workflow tree -->
+      <div class="bg-ink-800/60 border border-white/10 rounded-2xl p-6 md:p-10 mb-12">
+        <!-- Top: upload -->
+        <div class="flex justify-center mb-2">
+          <div class="bg-ink-700/60 border border-white/10 rounded-xl p-4 w-full max-w-sm text-center">
+            <div class="text-xs text-slate-500 font-mono mb-1">INPUT</div>
+            <div class="font-semibold">Artwork upload form</div>
+            <div class="text-xs text-slate-400 mt-1">Image + metadata + background choice + recipient email</div>
+          </div>
+        </div>
+        <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
+
+        <!-- Airtable -->
+        <div class="flex justify-center mb-2">
+          <div class="bg-ink-700/60 border border-white/10 rounded-xl p-4 w-full max-w-sm text-center">
+            <div class="text-xs text-slate-500 font-mono mb-1">DATABASE</div>
+            <div class="font-semibold">Airtable: Artworks + Catalogs</div>
+            <div class="text-xs text-slate-400 mt-1">Two tables: every artwork is a row; each catalog run is a row</div>
+          </div>
+        </div>
+        <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
+
+        <!-- Make trigger -->
+        <div class="flex justify-center mb-2">
+          <div class="bg-accent-500/10 border border-accent-400/40 rounded-xl p-4 w-full max-w-sm text-center ring-1 ring-accent-400/20">
+            <div class="text-xs text-accent-400 font-mono mb-1">MAKE.COM SCENARIO</div>
+            <div class="font-semibold">Trigger: "Generate Catalog" status</div>
+            <div class="text-xs text-slate-400 mt-1">Watches the Catalogs table · pulls linked artwork records</div>
+          </div>
+        </div>
+        <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
+
+        <!-- Background decision -->
+        <div class="flex justify-center mb-6">
+          <div class="bg-ink-700/60 border border-warm-500/40 rounded-xl p-4 w-full max-w-sm text-center">
+            <div class="text-xs text-warm-400 font-mono mb-1">DECISION</div>
+            <div class="font-semibold">Which background style?</div>
+            <div class="text-xs text-slate-400 mt-1">Routes to the matching Documint template</div>
+          </div>
+        </div>
+
+        <!-- Three templates -->
+        <div class="grid md:grid-cols-3 gap-5 mb-8">
+          <div class="bg-ink-700/60 border border-white/10 rounded-xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 rounded-md bg-slate-200/15 border border-slate-200/30 flex items-center justify-center text-xs font-mono text-slate-100">A</div>
+              <div class="text-xs text-slate-500 font-mono">STUDIO WHITE</div>
+            </div>
+            <div class="font-semibold mb-2">Clean & contemporary</div>
+            <ul class="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+              <li>· Pure white background</li>
+              <li>· Sans-serif typography</li>
+              <li>· Generous whitespace</li>
+            </ul>
+          </div>
+          <div class="bg-ink-700/60 border border-warm-500/30 rounded-xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 rounded-md bg-warm-500/15 border border-warm-400/30 flex items-center justify-center text-xs font-mono text-warm-400">B</div>
+              <div class="text-xs text-warm-400 font-mono">GALLERY WALL</div>
+            </div>
+            <div class="font-semibold mb-2">Warm & traditional</div>
+            <ul class="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+              <li>· Cream / linen texture</li>
+              <li>· Serif title block</li>
+              <li>· Subtle frame shadow</li>
+            </ul>
+          </div>
+          <div class="bg-ink-700/60 border border-accent-400/30 rounded-xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 rounded-md bg-accent-500/15 border border-accent-400/30 flex items-center justify-center text-xs font-mono text-accent-300">C</div>
+              <div class="text-xs text-accent-300 font-mono">DARK MUSEUM</div>
+            </div>
+            <div class="font-semibold mb-2">Dramatic & high-contrast</div>
+            <ul class="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+              <li>· Charcoal background</li>
+              <li>· Spot-lit artwork feel</li>
+              <li>· White metadata block</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex justify-center mb-2"><div class="w-px h-6 bg-white/15"></div></div>
+
+        <!-- Documint -->
+        <div class="flex justify-center mb-2">
+          <div class="bg-accent-500/10 border border-accent-400/40 rounded-xl p-4 w-full max-w-sm text-center ring-1 ring-accent-400/20">
+            <div class="text-xs text-accent-400 font-mono mb-1">DOCUMINT</div>
+            <div class="font-semibold">PDF rendered from template + data</div>
+            <div class="text-xs text-slate-400 mt-1">One page per artwork · cover + index optional</div>
+          </div>
+        </div>
+        <div class="flex justify-center"><div class="w-px h-6 bg-white/15"></div></div>
+
+        <!-- Email -->
+        <div class="flex justify-center">
+          <div class="bg-ink-700/60 border border-emerald-400/30 rounded-xl p-4 w-full max-w-sm text-center">
+            <div class="text-xs text-emerald-300 font-mono mb-1">DELIVERY</div>
+            <div class="font-semibold">Gmail / SMTP → recipient</div>
+            <div class="text-xs text-slate-400 mt-1">PDF attached · catalog row marked "Sent" · log retained</div>
+          </div>
+        </div>
+
+        <!-- Footer line -->
+        <div class="mt-8 pt-6 border-t border-white/5 grid md:grid-cols-2 gap-4 text-center text-xs text-slate-400">
+          <div>
+            <span class="text-slate-500 uppercase tracking-wider font-mono">End-to-end time</span>
+            <div class="mt-1">Click "Generate" → PDF in inbox in &lt; 60 seconds</div>
+          </div>
+          <div>
+            <span class="text-slate-500 uppercase tracking-wider font-mono">Owner control</span>
+            <div class="mt-1">All data lives in Airtable · templates editable in Documint</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool stack -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-yellow-500/15 flex items-center justify-center text-xl">🗂️</div>
+            <div>
+              <div class="font-semibold text-sm">Airtable</div>
+              <div class="text-xs text-slate-500">Database + admin UI</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Stores artworks, metadata, image attachments, catalog runs. Doubles as the editing dashboard.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-purple-500/15 flex items-center justify-center text-xl">⚙️</div>
+            <div>
+              <div class="font-semibold text-sm">Make.com</div>
+              <div class="text-xs text-slate-500">Orchestration</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Watches Airtable, routes to the right template, calls Documint, sends the email. Visual scenario, easy to extend.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-accent-500/15 flex items-center justify-center text-xl">📄</div>
+            <div>
+              <div class="font-semibold text-sm">Documint</div>
+              <div class="text-xs text-slate-500">PDF templating</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Three drag-and-drop templates with merge fields. Image-rich, print-quality output, browser-editable.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-500/15 flex items-center justify-center text-xl">✉️</div>
+            <div>
+              <div class="font-semibold text-sm">Gmail / SMTP</div>
+              <div class="text-xs text-slate-500">Email delivery</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">Sends from your domain so it lands in the inbox, not spam. Resend or SendGrid if you prefer transactional.</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-6 text-center">
+        PDFMonkey is an equivalent option to Documint — happy to swap if you have a preference. n8n self-hosted is also viable if you'd rather own the orchestration layer.
+      </p>
+    </div>
+  </section>
+
+  <!-- PDF preview / Template feel -->
+  <section class="border-t border-white/5 py-20 md:py-28 bg-ink-800">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-12 items-start">
+        <div>
+          <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">03 — What the PDF looks like</div>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-5">Catalog-grade pages, not invoices in disguise</h2>
+          <p class="text-slate-400 leading-relaxed mb-5">
+            One artwork per page. Image hero. Metadata block tuned for the chosen background.
+            Optional cover sheet with collection title and artist statement.
+          </p>
+
+          <div class="space-y-4 mt-8">
+            <div class="flex gap-3">
+              <div class="w-7 h-7 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center flex-shrink-0 text-xs font-mono text-accent-300">a</div>
+              <div>
+                <div class="font-semibold text-white">Hero image, properly framed</div>
+                <div class="text-sm text-slate-400">Auto-fit with safe-area padding so portrait and landscape works both render cleanly.</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-7 h-7 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center flex-shrink-0 text-xs font-mono text-accent-300">b</div>
+              <div>
+                <div class="font-semibold text-white">Metadata that reads like a label</div>
+                <div class="text-sm text-slate-400">Title · Artist · Year · Medium · Dimensions · Price. Pulled directly from Airtable, formatted by template.</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-7 h-7 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center flex-shrink-0 text-xs font-mono text-accent-300">c</div>
+              <div>
+                <div class="font-semibold text-white">Background selected per catalog run</div>
+                <div class="text-sm text-slate-400">One choice per send — or per-artwork if you want a mixed catalog (slightly more complex, easy to add).</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-7 h-7 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center flex-shrink-0 text-xs font-mono text-accent-300">d</div>
+              <div>
+                <div class="font-semibold text-white">Cover + back matter</div>
+                <div class="text-sm text-slate-400">Catalog title page, optional artist bio, contact + provenance footer on every page.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mock PDF preview -->
+        <div class="frame rounded-2xl p-6 md:p-8">
+          <div class="text-xs text-slate-500 font-mono mb-4 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            catalog-spring-2026.pdf · page 2 of 6
+          </div>
+          <div class="bg-white text-slate-900 rounded-md aspect-[3/4] p-6 md:p-8 flex flex-col">
+            <div class="flex-1 bg-slate-100 rounded flex items-center justify-center mb-5 relative overflow-hidden">
+              <div class="absolute inset-4 border border-slate-200"></div>
+              <span class="serif italic text-slate-400 text-sm">[ artwork image ]</span>
+            </div>
+            <div>
+              <div class="serif text-2xl leading-tight">Untitled (Field, Late Summer)</div>
+              <div class="text-sm text-slate-600 mt-1 italic">Helena Marsh · 2024</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1 mt-4 text-xs text-slate-700 font-mono">
+                <div><span class="text-slate-400">MEDIUM</span> Oil on linen</div>
+                <div><span class="text-slate-400">DIMS</span> 92 × 72 cm</div>
+                <div><span class="text-slate-400">YEAR</span> 2024</div>
+                <div><span class="text-slate-400">PRICE</span> €4,200</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 text-[10px] text-slate-400 uppercase tracking-wider">
+                Marsh Studio · spring 2026 catalog · page 2
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 mt-4 text-center italic">Style A · Studio White (mock — actual template tunes type, spacing, image treatment)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct answers to client's questions -->
+  <section id="answers" class="border-t border-white/5 py-20 md:py-28">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="max-w-3xl mb-12">
+        <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">04 — Your three questions, answered</div>
+        <h2 class="text-3xl md:text-5xl font-bold tracking-tight">Direct answers, no wandering</h2>
+        <p class="mt-5 text-slate-400 text-lg">
+          You asked these in the brief. Here they are at the top, before the rest of the proposal.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Q1 -->
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6 md:p-8">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center font-mono text-accent-300 font-semibold flex-shrink-0">Q1</div>
+            <div class="flex-1">
+              <div class="text-sm text-slate-400 mb-3">Have you built automated PDF generation from forms, Google Sheets, Airtable or databases before?</div>
+              <div class="text-lg font-semibold text-white mb-3">Yes — it's the bulk of what I do.</div>
+              <p class="text-slate-300 leading-relaxed mb-4">
+                I build no-code automation systems for clients on Make.com + Airtable, and PDF generation
+                is one of the most common deliverables. Recent and representative work:
+              </p>
+              <div class="grid md:grid-cols-3 gap-3">
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-xs text-accent-400 font-mono mb-1">DEAL SHEETS</div>
+                  <div class="text-sm font-semibold text-white mb-1">Coin/bullion buyer register</div>
+                  <div class="text-xs text-slate-400">Airtable form → Make → PDF deal sheet → emailed to seller, stored on Drive.</div>
+                </div>
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-xs text-accent-400 font-mono mb-1">PROPOSALS</div>
+                  <div class="text-sm font-semibold text-white mb-1">Branded client proposals</div>
+                  <div class="text-xs text-slate-400">Google Sheets pricing → Documint → branded PDF auto-attached to email reply.</div>
+                </div>
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-xs text-accent-400 font-mono mb-1">REPORTS</div>
+                  <div class="text-sm font-semibold text-white mb-1">Recurring client reports</div>
+                  <div class="text-xs text-slate-400">Scheduled Make scenario pulls Airtable data, renders weekly PDF, sends to distribution list.</div>
+                </div>
+              </div>
+              <p class="text-slate-400 text-sm mt-4 italic">
+                Happy to share live demos of any of the above on a call.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6 md:p-8">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center font-mono text-accent-300 font-semibold flex-shrink-0">Q2</div>
+            <div class="flex-1">
+              <div class="text-sm text-slate-400 mb-3">Which tools would you use for this MVP — n8n, Make, Google Sheets, Airtable, Python, PDFMonkey, Documint, or something else?</div>
+              <div class="text-lg font-semibold text-white mb-3">Airtable + Make.com + Documint + Gmail/SMTP.</div>
+              <p class="text-slate-300 leading-relaxed mb-4">
+                It's the fastest path to a polished, owner-editable MVP at this budget. Why each:
+              </p>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-sm font-semibold text-white mb-1">Airtable over Google Sheets</div>
+                  <div class="text-xs text-slate-400 leading-relaxed">Native image attachments, linked records (artworks ↔ catalog runs), proper field types. You get a working admin UI for free.</div>
+                </div>
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-sm font-semibold text-white mb-1">Make.com over n8n</div>
+                  <div class="text-xs text-slate-400 leading-relaxed">No server to maintain. Visual scenarios you can read at a glance. Cheaper at MVP scale. n8n is on the table if you want to self-host later.</div>
+                </div>
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-sm font-semibold text-white mb-1">Documint over Python / wkhtmltopdf</div>
+                  <div class="text-xs text-slate-400 leading-relaxed">Editable templates in the browser. You can change copy or layout without me. PDFMonkey is interchangeable — pick on price.</div>
+                </div>
+                <div class="bg-ink-700/40 border border-white/10 rounded-lg p-4">
+                  <div class="text-sm font-semibold text-white mb-1">Gmail / SMTP over a third-party sender</div>
+                  <div class="text-xs text-slate-400 leading-relaxed">Sends from your real domain — better deliverability, no extra subscription. Can swap to Resend or SendGrid for volume.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="bg-ink-800 border border-accent-400/40 rounded-xl p-6 md:p-8 ring-1 ring-accent-500/10">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-accent-500/25 border border-accent-400/60 flex items-center justify-center font-mono text-accent-200 font-semibold flex-shrink-0">Q3</div>
+            <div class="flex-1">
+              <div class="text-sm text-slate-400 mb-3">Can you complete a working prototype within the fixed budget of $400 (5 uploads → metadata → 3 backgrounds → PDF → email)?</div>
+              <div class="text-lg font-semibold text-white mb-3">Yes. The scope fits the budget cleanly and I'll deliver against your milestones as written.</div>
+              <p class="text-slate-300 leading-relaxed mb-4">
+                I'm bidding the project at exactly your $400, split exactly as you proposed:
+              </p>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between bg-ink-700/40 rounded-lg px-4 py-3 border border-white/5">
+                  <div>
+                    <div class="font-medium text-white text-sm">Milestone 1 — Technical workflow plan</div>
+                    <div class="text-xs text-slate-400">Tools, schema, Make scenario diagram, Documint template plan</div>
+                  </div>
+                  <div class="font-mono font-semibold text-accent-300">$100</div>
+                </div>
+                <div class="flex items-center justify-between bg-ink-700/40 rounded-lg px-4 py-3 border border-white/5">
+                  <div>
+                    <div class="font-medium text-white text-sm">Milestone 2 — Working prototype</div>
+                    <div class="text-xs text-slate-400">5 artworks → 3 backgrounds → PDF → emailed, end-to-end</div>
+                  </div>
+                  <div class="font-mono font-semibold text-accent-300">$300</div>
+                </div>
+              </div>
+              <p class="text-slate-400 text-sm mt-4 italic">
+                The reason this works at $400: I'm reusing patterns I've already built (Airtable → Make → Documint → email). The budget is paying for assembly, template design, and testing — not for inventing the architecture.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Milestones -->
+  <section id="milestones" class="border-t border-white/5 py-20 md:py-28 bg-ink-800">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="max-w-3xl mb-16">
+        <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">05 — Delivery plan</div>
+        <h2 class="text-3xl md:text-5xl font-bold tracking-tight">Milestones</h2>
+        <p class="mt-5 text-slate-400 text-lg">
+          Two milestones, ~7–10 calendar days. Sign-off and payment at each step.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <!-- M1 -->
+        <div class="step-line relative pl-14">
+          <div class="absolute left-0 top-0 w-10 h-10 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center font-mono text-accent-300 font-semibold">M1</div>
+          <div class="bg-ink-900 border border-white/10 rounded-xl p-6">
+            <div class="flex flex-wrap items-baseline gap-3 mb-2">
+              <h3 class="text-xl font-semibold">Technical workflow plan</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-white/5 text-slate-400">Days 1–3 · $100</span>
+            </div>
+            <p class="text-slate-400 mb-4">
+              Written + visual plan you can read in 10 minutes. Tools confirmed, Airtable schema laid out,
+              Make scenario flow diagram, Documint template direction with reference moodboards for each
+              of the three backgrounds. You sign off before any build begins.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Airtable schema (tables + fields)</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Make scenario diagram</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Template moodboards × 3</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Risk + dependency list</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- M2 -->
+        <div class="step-line relative pl-14">
+          <div class="absolute left-0 top-0 w-10 h-10 rounded-full bg-accent-500/15 border border-accent-400/40 flex items-center justify-center font-mono text-accent-300 font-semibold">M2</div>
+          <div class="bg-ink-900 border border-white/10 rounded-xl p-6">
+            <div class="flex flex-wrap items-baseline gap-3 mb-2">
+              <h3 class="text-xl font-semibold">Working prototype, end-to-end</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-white/5 text-slate-400">Days 4–10 · $300</span>
+            </div>
+            <p class="text-slate-400 mb-4">
+              Live demo on a real Airtable base. Upload 5 artworks with full metadata, choose a background,
+              click "Generate Catalog," PDF arrives in your inbox in under a minute. All three templates
+              tested. Walkthrough call to hand it off.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Airtable base provisioned</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Make scenario live</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">3 Documint templates</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">5 test artworks → PDF → email verified</span>
+              <span class="px-2 py-1 bg-white/5 rounded-md text-slate-300">Walkthrough + handover</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="border-t border-white/5 py-20 md:py-28 bg-gradient-to-b from-ink-800 to-ink-900">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">06 — Investment</div>
+        <h2 class="text-3xl md:text-5xl font-bold tracking-tight">Fixed price · matches your budget exactly</h2>
+        <p class="mt-5 text-slate-400 text-lg">
+          $400 total, paid against your two milestones. No surprises.
+        </p>
+      </div>
+
+      <div class="bg-ink-800 border border-accent-400/30 rounded-2xl overflow-hidden shadow-2xl shadow-accent-500/10">
+        <div class="p-8 md:p-10 border-b border-white/10 text-center">
+          <div class="text-sm text-slate-400 uppercase tracking-wider mb-2">Total project</div>
+          <div class="text-5xl md:text-6xl font-bold tracking-tight">
+            <span class="text-accent-400">$400</span>
+            <span class="text-slate-500 text-2xl font-normal ml-2">USD</span>
+          </div>
+          <div class="text-sm text-slate-400 mt-3">Fixed price · ~7–10 days · paid per milestone</div>
+        </div>
+
+        <div class="p-8 md:p-10">
+          <div class="space-y-3">
+            <div class="flex justify-between items-center py-3 border-b border-white/5">
+              <div>
+                <div class="font-medium">M1 — Technical workflow plan</div>
+                <div class="text-xs text-slate-500">Due on plan sign-off</div>
+              </div>
+              <div class="font-mono font-semibold">$100</div>
+            </div>
+            <div class="flex justify-between items-center py-3">
+              <div>
+                <div class="font-medium">M2 — Working prototype</div>
+                <div class="text-xs text-slate-500">Due on live end-to-end demo</div>
+              </div>
+              <div class="font-mono font-semibold">$300</div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10">
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-3">What's included</div>
+            <div class="grid md:grid-cols-2 gap-2 text-sm text-slate-300">
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Airtable base built and populated</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Make.com scenario, fully wired</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Three Documint templates</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Email delivery configured</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> 5 test artworks, end-to-end verified</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Walkthrough call + Loom recording</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> One revision round per milestone</div>
+              <div class="flex gap-2"><span class="text-accent-400">✓</span> Ownership: all assets transferred to you</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recurring costs (transparency) -->
+      <div class="mt-8 grid md:grid-cols-4 gap-4">
+        <div class="bg-ink-800/50 border border-white/10 rounded-xl p-5">
+          <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Airtable</div>
+          <div class="font-semibold mb-1">Free tier OK</div>
+          <div class="text-xs text-slate-400">Free plan handles MVP scale. ~$10/mo if you scale.</div>
+        </div>
+        <div class="bg-ink-800/50 border border-white/10 rounded-xl p-5">
+          <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Make.com</div>
+          <div class="font-semibold mb-1">Free or ~$9/mo</div>
+          <div class="text-xs text-slate-400">Free tier covers MVP volume. Core plan when you scale.</div>
+        </div>
+        <div class="bg-ink-800/50 border border-white/10 rounded-xl p-5">
+          <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Documint</div>
+          <div class="font-semibold mb-1">~$29/mo</div>
+          <div class="text-xs text-slate-400">Cheapest paid tier. PDFMonkey is similar pricing.</div>
+        </div>
+        <div class="bg-ink-800/50 border border-white/10 rounded-xl p-5">
+          <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Email</div>
+          <div class="font-semibold mb-1 text-accent-400">$0 added</div>
+          <div class="text-xs text-slate-400">Uses your existing Gmail / Workspace.</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4 text-center">
+        Recurring SaaS costs are paid by you on your own accounts — they're not part of the $400 build fee.
+      </p>
+    </div>
+  </section>
+
+  <!-- Why this approach -->
+  <section class="border-t border-white/5 py-20 md:py-28">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="max-w-3xl mb-12">
+        <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">07 — Why this approach</div>
+        <h2 class="text-3xl md:text-5xl font-bold tracking-tight">Built so the MVP doesn't become the ceiling</h2>
+        <p class="mt-5 text-slate-400 text-lg">
+          The same stack handles 5 artworks today and 500 next quarter. No rebuild, no migration.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">You own the data</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Every artwork, image, and metadata field lives in your Airtable base. Export anytime, swap orchestrators if you ever want.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Templates are editable</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Documint templates are visual. Change the layout, copy, or fonts without code or me.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Scales linearly</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">5 artworks or 500 — same scenario. Loops, not hand-built pages. Generation time grows by seconds, not days.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Audit trail by default</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Every catalog run is a row in Airtable: who, when, which artworks, which template, sent to whom. Nothing disappears.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">No vendor lock-in on logic</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">If you ever outgrow Make, the scenario translates 1:1 to n8n. The data model and templates carry over.</p>
+        </div>
+        <div class="bg-ink-800 border border-white/10 rounded-xl p-6">
+          <div class="w-11 h-11 rounded-lg bg-accent-500/15 border border-accent-400/30 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-accent-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="font-semibold mb-2">Inbox-grade deliverability</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Sent from your real domain via SMTP. SPF/DKIM aware. PDFs land where buyers actually read them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="border-t border-white/5 py-20 md:py-28 bg-ink-800">
+    <div class="max-w-4xl mx-auto px-6">
+      <div class="grid md:grid-cols-3 gap-10 items-start">
+        <div>
+          <div class="text-xs uppercase tracking-[0.2em] text-accent-400 font-semibold mb-3">08 — Who's building it</div>
+          <h2 class="text-3xl font-bold tracking-tight">A short note on me</h2>
+        </div>
+        <div class="md:col-span-2 space-y-4 text-slate-300 leading-relaxed">
+          <p>
+            I'm Kristof — I build no-code automation systems for clients who want production-grade
+            tooling without committing to engineering hires. Most of my work pairs Airtable + Make.com
+            with a templated frontend or document layer (Documint, PDFMonkey, custom HTML).
+          </p>
+          <p>
+            What I bring to this project: shipped automated PDF pipelines from Airtable and Sheets,
+            opinions on which templating engine to pick when, and a habit of building the MVP so
+            the v2 is "configure," not "rewrite." I'd treat your three template variants as a real
+            design exercise — not three slightly-different rectangles.
+          </p>
+          <p class="text-slate-400 italic">
+            Happy to share past PDF-automation demos, walk you through a similar build, or run the
+            M1 plan as a paid first step before you commit to M2.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="contact" class="border-t border-white/5 py-20 md:py-28 relative overflow-hidden">
+    <div class="absolute inset-0 glow"></div>
+    <div class="relative max-w-3xl mx-auto px-6 text-center">
+      <h2 class="text-3xl md:text-5xl font-bold tracking-tight">Ready to start with M1?</h2>
+      <p class="mt-5 text-slate-400 text-lg">
+        Send over a few sample artwork images, the metadata fields you want, and any background
+        references you've been imagining. I'll come back with the M1 plan inside 48 hours.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <a href="mailto:kristof@getflowtive.com" class="bg-accent-600 hover:bg-accent-500 text-white font-semibold px-6 py-3 rounded-lg transition">Email Kristof</a>
+        <a href="#milestones" class="border border-white/15 hover:bg-white/5 px-6 py-3 rounded-lg transition">Re-read the milestones</a>
+      </div>
+      <div class="mt-12 text-sm text-slate-500">
+        kristof@getflowtive.com · Proposal valid for 30 days
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>© 2026 Flowtive · Prepared for Art Catalog MVP</div>
+      <div>Art Catalog Platform Proposal · $400 fixed</div>
+    </div>
+  </footer>
+
+</body>
+</html>
